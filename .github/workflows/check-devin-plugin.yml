@@ -11,5 +11,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify devin-plugin/ is up to date
-        run: ./scripts/generate-devin-plugin.sh --check
+      - name: Verify generated/devin-plugin/ is up to date
+        run: ./scripts/generate-devin-plugin.py --check
