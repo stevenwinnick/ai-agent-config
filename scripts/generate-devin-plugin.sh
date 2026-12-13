@@ -72,6 +72,8 @@ def parse_devin_flag(skill_md: Path) -> bool:
             continue
         indent = len(cleaned) - len(cleaned.lstrip(" "))
         if not in_metadata:
+            if indent != 0:
+                continue
             flow_match = re.match(r"^metadata\s*:\s*\{(.*)\}\s*$", stripped)
             if flow_match:
                 for entry in flow_match.group(1).split(","):
