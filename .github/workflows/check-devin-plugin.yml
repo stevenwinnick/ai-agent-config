@@ -1,0 +1,15 @@
+name: Check Devin Plugin
+
+on:
+  pull_request:
+  push:
+    branches:
+      - trunk
+
+jobs:
+  check-devin-plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify generated/devin-plugin/ is up to date
+        run: ./scripts/generate-devin-plugin.py --check

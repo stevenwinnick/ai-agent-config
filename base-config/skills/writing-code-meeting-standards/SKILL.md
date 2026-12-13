@@ -1,6 +1,8 @@
 ---
 name: writing-code-meeting-standards
 description: Defines code quality standards that apply to all code written or modified. Use when writing or modifying any code.
+metadata:
+  devin: true
 ---
 
 # Code Standards
@@ -28,6 +30,10 @@ Following the DRY Principle, represent each concept one way everywhere when sens
 ## Prefer Standards
 
 Prefer an industry-standard library, format, or protocol over writing your own
+
+## Code Organization
+
+Organize code within a file so definitions come before the code that uses them: anything referenced by other code in the same file goes earlier, and the consumers go later. A reader should never hit a reference to something defined further down, if possible.
 
 ## Naming
 

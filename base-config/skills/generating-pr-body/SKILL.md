@@ -1,6 +1,8 @@
 ---
 name: generating-pr-body
 description: Generates the title and body content for a new or updated pull request. Use when creating or updating PR titles or descriptions.
+metadata:
+  devin: true
 ---
 
 # Pull Request Formatting
