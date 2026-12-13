@@ -1,6 +1,6 @@
 # AI Agent Config
 
-Central configuration repository for AI agents (as of now: Claude Code, Codex CLI)
+Central configuration repository for AI agents (as of now: Claude Code, Codex CLI, Devin)
 
 ## Overview
 
@@ -12,10 +12,11 @@ This repo maintains a single source of truth for machine-wide AI agent configura
 ├── base-config/           # Shared configs and skills for all tools
 │   ├── AGENTS.md          # Base agent instructions
 │   └── skills/            # Base skill definitions
+├── devin-plugin/          # Generated Devin plugin (committed for direct Git install)
 ├── overrides/             # Tool-specific modifications, if necessary
 │   ├── claude/            # Claude Code overrides
 │   └── codex/             # Codex CLI overrides
-├── generated/             # Script-generated outputs to be used (not committed)
+├── generated/             # Script-generated local outputs (not committed)
 └── scripts/               # Configuration scripts
 ```
 
@@ -52,7 +53,16 @@ Start agent sessions as that user with `shw robots start`
 # Or update a specific tool
 ./scripts/configure-claude.sh
 ./scripts/configure-codex.sh
+./scripts/generate-devin-plugin.sh
 ```
+
+### Devin Plugin
+
+Devin loads `devin-plugin/` directly from this repository (`stevenwinnick/ai-agent-config#devin-plugin`) as a Git-backed plugin.
+
+- **Skills**: opt a skill into the Devin plugin by setting `metadata.devin: true` in its `SKILL.md` frontmatter
+- **AGENTS.md**: wrap local-only sections of `base-config/AGENTS.md` in `<!-- devin:exclude -->` and `<!-- /devin:exclude -->` comments so they are stripped from `devin-plugin/AGENTS.md`
+- **Regenerate and check**: run `./scripts/generate-devin-plugin.sh` after changing marked content, or `./scripts/generate-devin-plugin.sh --check` to verify `devin-plugin/` is in sync (also enforced in CI)
 
 ### Testing
 

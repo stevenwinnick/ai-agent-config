@@ -2,6 +2,8 @@
 name: answering-code-questions
 description: Answers questions about code without making changes. Use when the user asks how something works, where something is located, or wants to understand code behavior without requesting modifications.
 argument-hint: [question about the code]
+metadata:
+  devin: true
 ---
 
 # Answer Questions About Code
