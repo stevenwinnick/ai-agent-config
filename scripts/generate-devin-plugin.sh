@@ -34,6 +34,20 @@ EXCLUDE_START = "<!-- devin:exclude -->"
 EXCLUDE_END = "<!-- /devin:exclude -->"
 
 
+def strip_yaml_comment(line: str) -> str:
+    in_single = False
+    in_double = False
+    for idx, ch in enumerate(line):
+        if ch == "'" and not in_double:
+            in_single = not in_single
+        elif ch == '"' and not in_single:
+            in_double = not in_double
+        elif ch == "#" and not in_single and not in_double:
+            if idx == 0 or line[idx - 1].isspace():
+                return line[:idx]
+    return line
+
+
 def parse_devin_flag(skill_md: Path) -> bool:
     text = skill_md.read_text(encoding="utf-8")
     lines = text.splitlines()
@@ -50,19 +64,34 @@ def parse_devin_flag(skill_md: Path) -> bool:
 
     in_metadata = False
     metadata_indent = None
-    for line in frontmatter_lines:
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
+    child_indent = None
+    for raw_line in frontmatter_lines:
+        cleaned = strip_yaml_comment(raw_line)
+        stripped = cleaned.strip()
+        if not stripped:
             continue
-        indent = len(line) - len(line.lstrip(" "))
+        indent = len(cleaned) - len(cleaned.lstrip(" "))
         if not in_metadata:
+            flow_match = re.match(r"^metadata\s*:\s*\{(.*)\}\s*$", stripped)
+            if flow_match:
+                for entry in flow_match.group(1).split(","):
+                    kv = re.match(r"^\s*devin\s*:\s*(true|false)\s*$", entry, re.IGNORECASE)
+                    if kv:
+                        return kv.group(1).lower() == "true"
+                return False
             if re.match(r"^metadata\s*:\s*$", stripped):
                 in_metadata = True
                 metadata_indent = indent
+                child_indent = None
             continue
 
         if indent <= metadata_indent:
             in_metadata = False
+            continue
+
+        if child_indent is None:
+            child_indent = indent
+        if indent != child_indent:
             continue
 
         match = re.match(r"^devin\s*:\s*(true|false)\s*$", stripped, re.IGNORECASE)
@@ -137,7 +166,7 @@ def dirs_equal(dir_a: Path, dir_b: Path) -> bool:
     if not dir_a.is_dir() or not dir_b.is_dir():
         return False
     cmp = filecmp.dircmp(dir_a, dir_b)
-    if cmp.left_only or cmp.right_only or cmp.funny_files:
+    if cmp.left_only or cmp.right_only or cmp.common_funny or cmp.funny_files:
         return False
     _, mismatch, errors = filecmp.cmpfiles(dir_a, dir_b, cmp.common_files, shallow=False)
     if mismatch or errors:
