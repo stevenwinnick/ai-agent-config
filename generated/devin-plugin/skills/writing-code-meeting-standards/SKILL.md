@@ -27,6 +27,8 @@ Avoid duplicating logic or data. Centralize definitions and reference them where
 
 Following the DRY Principle, represent each concept one way everywhere when sensible (ex. share features between types instead of adding near-copy types)
 
+When adding a second instance of a pattern (e.g. an inline renderer, visualization, or dev script), use or introduce a shared registry or helper rather than a one-off branch or copy
+
 ## Prefer Standards
 
 Prefer an industry-standard library, format, or protocol over writing your own
@@ -47,6 +49,7 @@ Organize code within a file so definitions come before the code that uses them: 
 - When which fields apply depends on a kind, model one variant per kind (a discriminated union) when possible rather than one object with every field optional
 - Compose objects and types primarily by extending a smaller one, e.g. a record that adds an `id` to its input type. Remove fields only when taking fields away is more clear semantically
 - Key values by name, not by position in an array, so reordering or extending the array can't silently change what they mean
+- Prefer one uniform parameter type over a dual-shape union like `T | (() => T)`
 
 ## Documentation
 
